@@ -1,10 +1,11 @@
 /**
  * LLM Validator for Philippine Location Parser
- * Uses GPT-4.1-mini for validation and disambiguation
+ * Uses the configured OpenAI model for validation and disambiguation
  * Enhanced with context awareness for social media mentions
  */
 
 const OpenAI = require('openai');
+const { chatModelParams } = require('./openai-model');
 const { getContextAnalysis } = require('./context-detector');
 
 class LLMValidator {
@@ -135,17 +136,15 @@ Examples:
   }
 
   /**
-   * Call GPT-4.1-mini API
+   * Call the configured OpenAI model API
    */
   async callGPT4oMini(prompt) {
     const response = await this.openai.chat.completions.create({
-      model: "gpt-4.1-mini",
       messages: [{
         role: "user",
         content: prompt
       }],
-      temperature: 0.1,  // Low temperature for consistency
-      max_tokens: 200,
+      ...chatModelParams(200),
       response_format: { type: "json_object" }
     });
 

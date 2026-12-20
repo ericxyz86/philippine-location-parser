@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Codebase Overview
 
-Philippine Location Parser & Text Classifier — a multi-mode text processing tool supporting location extraction, sentiment classification, and category classification. Uses GPT-4.1-mini with batched parallel processing for high-throughput classification.
+Philippine Location Parser & Text Classifier — a multi-mode text processing tool supporting location extraction, sentiment classification, and category classification. Uses GPT-6 Luna (reasoning effort "none", overridable via `OPENAI_MODEL` / `OPENAI_REASONING_EFFORT`) with batched parallel processing for high-throughput classification.
 
 **Live at:** https://location-parser.aiailabs.net (behind Cloudflare Access)
 **Hosted on:** Coolify (Hetzner CAX31) via Nixpacks build
@@ -50,8 +50,8 @@ philippine-location-parser/
 │   ├── app-v4.js           # Frontend JavaScript (chunked requests)
 │   ├── parsers/            # Location parsing modules
 │   ├── utils/              # Classifiers & helpers
-│   │   ├── llm-extractor.js        # GPT-4.1-mini location extraction
-│   │   ├── llm-validator.js        # GPT-4.1-mini validation
+│   │   ├── llm-extractor.js        # Location extraction (shared model config)
+│   │   ├── llm-validator.js        # Validation (shared model config)
 │   │   ├── sentiment-classifier.js # Batched sentiment (5 workers × 30/call)
 │   │   ├── category-classifier.js  # Batched category (5 workers × 30/call)
 │   │   ├── batch-processor.js      # Sliding-window parallel processor
@@ -65,7 +65,7 @@ philippine-location-parser/
 
 ### Three Processing Modes
 
-1. **Location** — Extracts Philippine location hierarchy (region/province/city/barangay) per item via GPT-4.1-mini. Per-item processing with concurrency 15.
+1. **Location** — Extracts Philippine location hierarchy (region/province/city/barangay) per item via GPT-6 Luna. Per-item processing with concurrency 15.
 
 2. **Sentiment** — Classifies text sentiment toward a specified entity. **Batched**: 30 texts per API call, 5 concurrent workers. 499 items ≈ 17 API calls instead of 499.
 

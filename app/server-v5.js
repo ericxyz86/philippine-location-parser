@@ -1,6 +1,6 @@
 /**
  * Backend Server for Philippine Location Parser v5
- * LLM-First System: Direct extraction with GPT-4.1-mini
+ * LLM-First System: Direct extraction with the configured OpenAI model (default GPT-6 Luna)
  */
 
 require('dotenv').config();
@@ -20,6 +20,7 @@ console.log('Using Location Parser v5 with LLM-First extraction');
 const LLMExtractor = require('./utils/llm-extractor');
 const SentimentClassifier = require('./utils/sentiment-classifier');
 const CategoryClassifier = require('./utils/category-classifier');
+const { OPENAI_MODEL } = require('./utils/openai-model');
 const { formatNormalizedLocation } = require('./parsers/location-normalizer');
 const { extractFromCSV } = require('./utils/sheet-parser');
 const { preprocessText, getContextAnalysis } = require('./utils/context-detector');
@@ -256,8 +257,8 @@ async function processLLMFirst(text, useLLM = true, llmExtractor = defaultLLMExt
     };
   }
 
-  // LLM-First Extraction - Send directly to GPT-4.1-mini
-  console.log('🤖 LLM-First Extraction with GPT-4.1-mini...');
+  // LLM-First Extraction - Send directly to the configured OpenAI model
+  console.log(`🤖 LLM-First Extraction with ${OPENAI_MODEL}...`);
   try {
     const llmResult = await llmExtractor.extractLocation(text);
 
@@ -1189,7 +1190,7 @@ app.listen(PORT, () => {
   console.log(`  ⚠️  Users MUST provide their own OpenAI API key`);
   console.log(`  ⚠️  Server fallback key is DISABLED`);
   console.log(`\nFeatures:`);
-  console.log(`  - LLM-First extraction system (GPT-4.1-mini)`);
+  console.log(`  - LLM-First extraction system (${OPENAI_MODEL})`);
   console.log(`  - Per-user API key support`);
   console.log(`  - Direct location extraction with cascading inference`);
   console.log(`\nAPI endpoints:`);
