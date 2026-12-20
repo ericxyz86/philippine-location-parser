@@ -1,10 +1,11 @@
 /**
  * Category Classifier for Philippine Location Parser
- * Uses GPT-4.1-mini for category classification with strict label validation
+ * Uses the configured OpenAI model for category classification with strict label validation
  * Supports batch classification (multiple texts per API call) for speed
  */
 
 const OpenAI = require('openai');
+const { chatModelParams } = require('./openai-model');
 
 const CONCURRENCY = 5;  // Parallel API workers (balanced to avoid 429 rate limits)
 const BATCH_SIZE = 30;  // Texts per API call (smaller batches = less token burst)
@@ -102,10 +103,8 @@ Return ONLY a JSON array like: ["${categories[0]}", "${categories[1] || categori
     while (attempt <= this.maxRetries) {
       try {
         const completion = await this.openai.chat.completions.create({
-          model: 'gpt-4.1-mini',
           messages: [{ role: 'user', content: prompt }],
-          temperature: 0.1,
-          max_tokens: uncachedTexts.length * 25 + 100
+          ...chatModelParams(uncachedTexts.length * 25 + 100)
         });
 
         const raw = completion.choices[0]?.message?.content?.trim() ?? '';

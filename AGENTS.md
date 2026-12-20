@@ -1,12 +1,12 @@
 # Repository Guidelines
 
 ## Project Overview
-Philippine Location Parser & Text Classifier — multi-mode text processing (location extraction, sentiment classification, category classification) using GPT-4.1-mini with batched parallel processing. Deployed on Coolify (Hetzner) at https://location-parser.aiailabs.net.
+Philippine Location Parser & Text Classifier — multi-mode text processing (location extraction, sentiment classification, category classification) using GPT-6 Luna with batched parallel processing. Deployed on Coolify (Hetzner) at https://location-parser.aiailabs.net.
 
 ## Project Structure & Module Organization
 - Primary service code lives in `app/`, with `parsers/` for PSGC-aware extraction logic, `utils/` for classifiers and helpers, and `server-v5.js` as the default HTTP entry point.
 - `utils/sentiment-classifier.js` and `utils/category-classifier.js` use batched parallel classification (30 texts/call, 5 workers) — pattern from chewy-byd.
-- `utils/llm-extractor.js` handles per-item location extraction with GPT-4.1-mini.
+- `utils/llm-extractor.js` handles per-item location extraction via the shared model config in `utils/openai-model.js`.
 - Frontend (`app-v4.js`) chunks large datasets into batches of 50 per HTTP request to prevent proxy timeouts.
 - Server endpoints use chunked Transfer-Encoding with keep-alive whitespace to prevent reverse proxy timeouts.
 - Test data and CSV fixtures sit under `app/data/` and alongside `demo-*.csv` for manual verification.
@@ -37,7 +37,7 @@ Philippine Location Parser & Text Classifier — multi-mode text processing (loc
 - **Location mode** uses per-item extraction (concurrency 15) because structured location output doesn't batch well.
 - **429 rate limit handling** uses exponential backoff (5s × attempt for rate limits).
 - **Proxy timeout prevention** via chunked transfer encoding + keep-alive whitespace every 10s + `X-Accel-Buffering: no` header.
-- **All model references use `gpt-4.1-mini`** across all four utility modules.
+- **All model settings live in `utils/openai-model.js`** (default `gpt-6-luna`, reasoning effort `none`; override with `OPENAI_MODEL` / `OPENAI_REASONING_EFFORT`).
 
 ## Testing Guidelines
 - Co-locate tests under `app/tests/` with `test-*.js` naming pattern.

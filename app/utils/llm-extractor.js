@@ -1,10 +1,11 @@
 /**
  * LLM-First Location Extractor for Philippine Location Parser
- * Uses GPT-4.1-mini as PRIMARY extraction method (not validation)
+ * Uses the configured OpenAI model as PRIMARY extraction method (not validation)
  * Implements cascading location inference for incomplete mentions
  */
 
 const OpenAI = require('openai');
+const { chatModelParams } = require('./openai-model');
 
 class LLMExtractor {
   constructor(apiKey) {
@@ -134,17 +135,15 @@ INPUT: "${text}"`;
   }
 
   /**
-   * Call GPT-4.1-mini API
+   * Call the configured OpenAI model API
    */
   async callGPT4oMini(prompt) {
     const response = await this.openai.chat.completions.create({
-      model: "gpt-4.1-mini",
       messages: [{
         role: "user",
         content: prompt
       }],
-      temperature: 0.1,
-      max_tokens: 200,
+      ...chatModelParams(200),
       response_format: { type: "json_object" }
     });
 
